@@ -1,6 +1,9 @@
 ../../research/erdos1052/CompressionCore.lean:4:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
 
 Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+../../research/erdos1052/CompressionCore.lean:886:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
 'Erdos1052Compression.log_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1052Compression.log_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1052Compression.repeated_component_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -46,3 +49,17 @@ Note: This linter can be disabled with `set_option linter.style.moduleDocstring 
 'Erdos1052Compression.UPN.upn_decomp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1052Compression.UPN.upn_reciprocal_log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1052Compression.UPN.upn_reciprocal_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.prime_pow_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.mod_eight_of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.pow_mod_eight' depends on axioms: [propext]
+'Erdos1052Compression.UPN.shift4_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.shift4_le_shift2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.upn_setup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.prodF_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.prodG_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.upn_compression_core_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.factorization_two_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.upn_reciprocal_log_bound_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.upn_reciprocal_log_bound_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.log_four_thirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Compression.UPN.upn_reciprocal_gt_odd' depends on axioms: [propext, Classical.choice, Quot.sound]

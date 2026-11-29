@@ -1,12 +1,12 @@
 Exterior divisor budgets and a reciprocal lower bound
 29 November 2026 -- research by lukemuz, assisted by Codex
 
-STATUS (updated 2026-11-29 14:46 UTC)
+STATUS (updated 2026-11-29 15:53 UTC)
 This is a partial result, not a solution of Erdos 1052. No novelty
 claim against all literature is made.
 
 Everything below is now kernel-checked end to end in CompressionCore.lean
-(Lean 4.33.1, Mathlib as pinned by formal-conjectures; 45 declarations,
+(Lean 4.33.1, Mathlib as pinned by formal-conjectures; 59 declarations,
 all using only propext, Classical.choice, Quot.sound; log in
 compression-core.log). It starts from the official definition
 Erdos1052.IsUnitaryPerfect, and does not use the sorry-stubbed
@@ -15,6 +15,12 @@ even_of_isUnitaryPerfect. Key declarations:
   UPN.upn_compression_core   2 <= (1+2^-a) exp(3H/2) when H <= 1/2
   UPN.upn_reciprocal_log_bound  inequality (4), all positive even a
   UPN.upn_reciprocal_gt      H > 23/50 for even a >= 10
+  UPN.factorization_two_pos  every UPN is even (a > 0), from the definition
+  UPN.upn_compression_core_odd  2 <= (1+2^-a)(4/3)exp(45H/22), odd a, H<=1/2
+  UPN.upn_reciprocal_log_bound_odd  inequality (5), all odd a
+  UPN.upn_reciprocal_gt_odd  H > 7/50 for odd a >= 3
+  UPN.upn_reciprocal_log_bound_all  inequality (5) for EVERY UPN, no
+                             hypothesis on a
 The product-formula lemmas (mem_udiv .. sum_udiv_eq_prod) are copied
 from the merged step proof
 proofs/Erdos1052.erdos_1052.R3.H2.R2.H2.R3.H3.R1.H1.lean.
@@ -131,6 +137,38 @@ at z=1023/3073, and comparing rational numbers exactly.
 Equation (4) consequently implies
   H > 23/50 = 0.46.
 The asymptotic lower bound as a grows is (2/3)log2, about 0.462098.
+
+ODD BINARY EXPONENT
+Now let a be odd. With B=2^a+1, the decomposition n=2^a B T, the
+oddness of T, and the identity T=product oddpart(x_p+1) are unchanged.
+For a prime p|B, put a=2k+1. Then 2(2^k)^2 = -1 mod p, so
+(2*2^k)^2 = -2 mod p. Thus -2 is a square, and p = 1 or 3 mod 8.
+Hence every exterior component x=p^e satisfies x = 1 or 3 mod 8.
+Split the exterior components into three classes:
+  X1: x = 1 mod 8, x+1 = 2d with d odd, d>=5,  factor 2d/(2d-1);
+  X3: x = 3 mod 8, x != 3, x+1 = 4d with d odd, d>=3, factor
+      4d/(4d-1) <= 2d/(2d-1);
+  X0: x = 3, which forces p=3, e=1, factor 4/3, and no label.
+Labels are injective within X1 and within X3. Their joint product
+prod_{X1} d * prod_{X3} d divides T. A label can occur once in each
+class (x'=2x+1), so let D=D1 u D3 and C=D1 n D3. Then
+prod_D d * prod_C d = prod_{D1} d * prod_{D3} d divides T. The
+Proposition applies to D. Each d in C has d^2 | T, so its least prime
+r satisfies r^2 | T, that is r in M. For d>=3,
+  log(4d/(4d-1)) <= 1/(4d-1) <= (3/11)/d.
+The row estimate gives sum_C 1/d <= A * sum_M 1/r <= 2H. The collided
+labels therefore cost at most exp((6/11)H). If H<=1/2,
+  2 <= (1+2^-a)(4/3) exp(3H/2 + 6H/11) = (1+2^-a)(4/3) exp(45H/22),
+and hence, also trivially when H>1/2,
+  H >= (22/45) log(3/(2(1+2^-a))).                    (5)
+This is exactly tight at n=6 (a=1, T=1, H=0). For odd a>=3 it gives
+H>7/50 via log(4/3)>0.2864. The limit as a grows is (22/45)log(3/2),
+about 0.198. The 4/3 factor is unavoidable: n=6 violates (4).
+
+Every UPN is even. If n were odd, each 1+p^e would be even, so
+2^omega(n) | 2n, forcing omega(n)<=1. Then n=1 or n=p^e, and
+1+p^e=2p^e is impossible. Since (4) implies (5) for even a, the
+bound (5) holds for every unitary perfect number.
 
 BOUNDARY CHECKS
 The known even-a solutions have residuals:

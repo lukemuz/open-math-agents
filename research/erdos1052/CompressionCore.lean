@@ -883,8 +883,531 @@ theorem upn_reciprocal_gt {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     linarith
   · exact upn_compression_core hn rfl ha ha0 (upn_decomp hn ha0)
 
-end Erdos1052Compression.UPN
+/-! ### Odd binary exponent -/
 
+lemma prime_pow_eq {p q e f : ℕ} (hp : p.Prime) (hq : q.Prime) (he : e ≠ 0)
+    (h : p ^ e = q ^ f) : p = q :=
+  (Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow (h ▸ dvd_pow_self p he))
+
+/-- For odd `a`, `-2` is a square modulo every prime of `2^a+1`. -/
+theorem mod_eight_of_dvd (p a : ℕ) (hp : p.Prime) (ha : Odd a)
+    (hd : p ∣ 2 ^ a + 1) : p % 8 = 1 ∨ p % 8 = 3 := by
+  have := Fact.mk hp
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    have h1 : a ≠ 0 := by obtain ⟨k, rfl⟩ := ha; omega
+    have := (Nat.dvd_add_right (dvd_pow_self 2 h1)).mp hd
+    omega
+  obtain ⟨k, rfl⟩ := ha
+  have hsq : IsSquare (-2 : ZMod p) := by
+    refine ⟨2 * 2 ^ k, ?_⟩
+    have h0 : ((2 ^ (2 * k + 1) + 1 : ℕ) : ZMod p) = 0 :=
+      (ZMod.natCast_eq_zero_iff _ _).mpr hd
+    push_cast at h0
+    linear_combination -2 * h0
+  exact (ZMod.exists_sq_eq_neg_two_iff hp2).mp hsq
+
+theorem pow_mod_eight (p e : ℕ) (h : p % 8 = 1 ∨ p % 8 = 3) :
+    p ^ e % 8 = 1 ∨ p ^ e % 8 = 3 := by
+  induction e with
+  | zero => simp
+  | succ e ih =>
+    rw [pow_succ, Nat.mul_mod]
+    rcases ih with h1 | h1 <;> rcases h with h2 | h2 <;> simp [h1, h2]
+
+lemma shift4_log (d : ℝ) (hd : 3 ≤ d) :
+    Real.log (4*d/(4*d-1)) ≤ (3/11:ℝ)/d := by
+  have hd0 : 0 < d := by linarith
+  have hden : 0 < 4*d-1 := by linarith
+  have h := Real.log_le_sub_one_of_pos (x := 4*d/(4*d-1)) (by positivity)
+  have heq : 4*d/(4*d-1)-1 = 1/(4*d-1) := by field_simp; ring
+  rw [heq] at h
+  refine h.trans ?_
+  apply (div_le_div_iff₀ hden hd0).2
+  linarith
+
+lemma shift4_le_shift2 (d : ℝ) (hd : 1 ≤ d) :
+    4*d/(4*d-1) ≤ 2*d/(2*d-1) := by
+  apply (div_le_div_iff₀ (by linarith) (by linarith)).2
+  nlinarith
+
+/-- Shared decomposition facts, valid for either parity of `a > 0`. -/
+theorem upn_setup {n a T : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (ha_def : n.factorization 2 = a) (ha0 : 0 < a)
+    (hnT : n = 2 ^ a * (2 ^ a + 1) * T) :
+    T ≠ 0 ∧ Odd T ∧ T ∣ n ∧ 2 ∈ n.primeFactors ∧
+    ∏ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p) = 2 ^ (a + 1) * T ∧
+    T.primeFactors ⊆ n.primeFactors.erase 2 ∧
+    (∀ p ∈ (n.primeFactors.erase 2) \ T.primeFactors,
+       p.Prime ∧ n.factorization p ≠ 0 ∧ p ∣ 2 ^ a + 1) := by
+  have hn0 : n ≠ 0 := hn.2.ne'
+  have hT0 : T ≠ 0 := by rintro rfl; rw [mul_zero] at hnT; exact hn0 hnT
+  have hTodd : Odd T := by
+    by_contra hT
+    rw [Nat.not_odd_iff_even] at hT
+    obtain ⟨k, hk⟩ := hT
+    have hdv : 2 ^ (n.factorization 2 + 1) ∣ n :=
+      ⟨(2 ^ a + 1) * k, by rw [ha_def]; rw [hnT, hk]; ring⟩
+    exact Nat.pow_succ_factorization_not_dvd hn0 Nat.prime_two hdv
+  have hTdvd : T ∣ n := ⟨2 ^ a * (2 ^ a + 1), by rw [hnT]; ring⟩
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization]
+    exact Finsupp.mem_support_iff.mpr (by rw [ha_def]; omega)
+  refine ⟨hT0, hTodd, hTdvd, h2, ?_, ?_, ?_⟩
+  · have hf := prod_formula hn
+    rw [← Finset.mul_prod_erase _ _ h2, ha_def] at hf
+    apply Nat.eq_of_mul_eq_mul_left (Nat.succ_pos (2 ^ a))
+    calc (2 ^ a + 1) * ∏ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p)
+        = 2 * n := by rw [← hf]; ring
+      _ = (2 ^ a + 1) * (2 ^ (a + 1) * T) := by rw [hnT]; ring
+  · intro r hr
+    refine Finset.mem_erase.mpr ⟨?_, Nat.primeFactors_mono hTdvd hn0 hr⟩
+    rintro rfl
+    exact (Nat.not_even_iff_odd.mpr hTodd)
+      (even_iff_two_dvd.mpr (Nat.dvd_of_mem_primeFactors hr))
+  · intro p hpX
+    obtain ⟨hpe, hpT⟩ := Finset.mem_sdiff.mp hpX
+    obtain ⟨hp2, hpn⟩ := Finset.mem_erase.mp hpe
+    have hp := Nat.prime_of_mem_primeFactors hpn
+    refine ⟨hp, (hp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hpn)).ne', ?_⟩
+    have hdn : p ∣ 2 ^ a * (2 ^ a + 1) * T := hnT ▸ Nat.dvd_of_mem_primeFactors hpn
+    rcases (Nat.Prime.dvd_mul hp).mp hdn with h | h
+    · rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
+      · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+          (hp.dvd_of_dvd_pow h')) hp2
+      · exact h'
+    · exact absurd (Nat.mem_primeFactors.mpr ⟨hp, h, hT0⟩) hpT
+
+/-- The label `(x+1)/4` of an exterior component `x ≡ 3 mod 8`. -/
+def lab4 (n p : ℕ) : ℕ := (p ^ n.factorization p + 1) / 4
+
+lemma prodF_nonneg (s : Finset ℕ) (h : ∀ d ∈ s, 1 ≤ d) :
+    0 ≤ ∏ d ∈ s, 2*(d:ℝ)/(2*(d:ℝ)-1) :=
+  Finset.prod_nonneg (fun d hd => by
+    have : (1:ℝ) ≤ d := by exact_mod_cast h d hd
+    exact (div_pos (by linarith) (by linarith)).le)
+
+lemma prodG_nonneg (s : Finset ℕ) (h : ∀ d ∈ s, 1 ≤ d) :
+    0 ≤ ∏ d ∈ s, 4*(d:ℝ)/(4*(d:ℝ)-1) :=
+  Finset.prod_nonneg (fun d hd => by
+    have : (1:ℝ) ≤ d := by exact_mod_cast h d hd
+    exact (div_pos (by linarith) (by linarith)).le)
+
+/-- Core odd-`a` application. Compared with the even case there are two new
+costs: the possible component `x = 3` (factor `4/3`, no label), and labels
+shared by an `x ≡ 1 mod 8` and an `x ≡ 3 mod 8` component, which force
+`d² ∣ T` and are charged to the repeated primes. -/
+theorem upn_compression_core_odd {n a T : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (ha_def : n.factorization 2 = a) (ha : Odd a)
+    (hnT : n = 2 ^ a * (2 ^ a + 1) * T)
+    (small : (∑ r ∈ T.primeFactors, 1/(r:ℝ)) ≤ 1/2) :
+    2 ≤ (1 + 1/(2:ℝ)^a) * ((4/3) *
+      Real.exp (45 * (∑ r ∈ T.primeFactors, 1/(r:ℝ)) / 22)) := by
+  classical
+  have ha0 : 0 < a := ha.pos
+  have hn0 : n ≠ 0 := hn.2.ne'
+  obtain ⟨hT0, hTodd, hTdvd, h2, hodd_prod, hTsub, extB⟩ := upn_setup hn ha_def ha0 hnT
+  set H := ∑ r ∈ T.primeFactors, 1/(r:ℝ) with hH
+  set X := (n.primeFactors.erase 2) \ T.primeFactors with hX
+  have ext : ∀ p ∈ X, p.Prime ∧ n.factorization p ≠ 0 ∧
+      (p ^ n.factorization p % 8 = 1 ∨ p ^ n.factorization p % 8 = 3) ∧
+      1 < p ^ n.factorization p := by
+    intro p hp
+    obtain ⟨hpp, he, hB⟩ := extB p hp
+    exact ⟨hpp, he, pow_mod_eight _ _ (mod_eight_of_dvd p a hpp ha hB),
+      Nat.one_lt_pow he hpp.one_lt⟩
+  set X1 := X.filter (fun p => p ^ n.factorization p % 8 = 1) with hX1
+  set Xr := X.filter (fun p => ¬ p ^ n.factorization p % 8 = 1) with hXr
+  set X0 := Xr.filter (fun p => p ^ n.factorization p = 3) with hX0
+  set X3 := Xr.filter (fun p => ¬ p ^ n.factorization p = 3) with hX3
+  have mX1 : ∀ p ∈ X1, p ∈ X ∧ p ^ n.factorization p % 8 = 1 :=
+    fun p hp => Finset.mem_filter.mp hp
+  have mX3 : ∀ p ∈ X3, p ∈ X ∧ ¬ p ^ n.factorization p % 8 = 1 ∧
+      ¬ p ^ n.factorization p = 3 := fun p hp => by
+    obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hp
+    obtain ⟨h3, h4⟩ := Finset.mem_filter.mp h1
+    exact ⟨h3, h4, h2⟩
+  have e1 : ∀ p ∈ X1, 2 * lab n p = p ^ n.factorization p + 1 ∧
+      lab n p % 2 = 1 ∧ 5 ≤ lab n p := by
+    intro p hp
+    obtain ⟨hpX, h8⟩ := mX1 p hp
+    have := (ext p hpX).2.2.2
+    unfold lab
+    omega
+  have e3 : ∀ p ∈ X3, 4 * lab4 n p = p ^ n.factorization p + 1 ∧
+      lab4 n p % 2 = 1 ∧ 3 ≤ lab4 n p := by
+    intro p hp
+    obtain ⟨hpX, h1, h3⟩ := mX3 p hp
+    have := (ext p hpX).2.2
+    unfold lab4
+    omega
+  have inj1 : Set.InjOn (lab n) (X1 : Set ℕ) := by
+    intro p hp q hq hpq
+    have hp' := e1 p hp; have hq' := e1 q hq
+    have hx : p ^ n.factorization p = q ^ n.factorization q := by
+      have : 2 * lab n p = 2 * lab n q := by rw [hpq]
+      omega
+    exact prime_pow_eq (ext p (mX1 p hp).1).1 (ext q (mX1 q hq).1).1
+      (ext p (mX1 p hp).1).2.1 hx
+  have inj3 : Set.InjOn (lab4 n) (X3 : Set ℕ) := by
+    intro p hp q hq hpq
+    have hp' := e3 p hp; have hq' := e3 q hq
+    have hx : p ^ n.factorization p = q ^ n.factorization q := by
+      have : 4 * lab4 n p = 4 * lab4 n q := by rw [hpq]
+      omega
+    exact prime_pow_eq (ext p (mX3 p hp).1).1 (ext q (mX3 q hq).1).1
+      (ext p (mX3 p hp).1).2.1 hx
+  set D1 := X1.image (lab n) with hD1
+  set D3 := X3.image (lab4 n) with hD3
+  set D := D1 ∪ D3 with hD
+  -- joint divisibility of the two label families
+  have hX13 : Disjoint X1 X3 := by
+    rw [Finset.disjoint_left]
+    intro p h1 h3
+    exact (mX3 p h3).2.1 (mX1 p h1).2
+  have hsub13 : X1 ∪ X3 ⊆ n.primeFactors.erase 2 := by
+    intro p hp
+    rcases Finset.mem_union.mp hp with h | h
+    · exact (Finset.mem_sdiff.mp (mX1 p h).1).1
+    · exact (Finset.mem_sdiff.mp (mX3 p h).1).1
+  have joint : (∏ d ∈ D1, d) * (∏ d ∈ D3, d) ∣ T := by
+    rw [Finset.prod_image inj1, Finset.prod_image inj3]
+    have h1 : (∏ p ∈ X1, lab n p) * (∏ p ∈ X3, lab4 n p) ∣
+        ∏ p ∈ X1 ∪ X3, (1 + p ^ n.factorization p) := by
+      rw [Finset.prod_union hX13]
+      exact mul_dvd_mul
+        (Finset.prod_dvd_prod_of_dvd _ _ (fun p hp =>
+          Dvd.intro 2 (by have := (e1 p hp).1; omega)))
+        (Finset.prod_dvd_prod_of_dvd _ _ (fun p hp =>
+          Dvd.intro 4 (by have := (e3 p hp).1; omega)))
+    have h2' : ∏ p ∈ X1 ∪ X3, (1 + p ^ n.factorization p) ∣ 2 ^ (a + 1) * T := by
+      rw [← hodd_prod]
+      exact Finset.prod_dvd_prod_of_subset _ _ _ hsub13
+    have h3 : Nat.Coprime ((∏ p ∈ X1, lab n p) * (∏ p ∈ X3, lab4 n p)) (2 ^ (a + 1)) :=
+      Nat.Coprime.mul_left
+        (Nat.Coprime.prod_left (fun p hp => Nat.Coprime.pow_right _
+          (Nat.coprime_two_right.mpr (Nat.odd_iff.mpr (e1 p hp).2.1))))
+        (Nat.Coprime.prod_left (fun p hp => Nat.Coprime.pow_right _
+          (Nat.coprime_two_right.mpr (Nat.odd_iff.mpr (e3 p hp).2.1))))
+    exact h3.dvd_of_dvd_mul_left (h1.trans h2')
+  have budget : (∏ d ∈ D, d) ∣ T := by
+    refine (Dvd.intro (∏ d ∈ D1 ∩ D3, d) ?_).trans joint
+    exact Finset.prod_union_inter
+  have dlarge : ∀ d ∈ D, 3 ≤ d := by
+    intro d hd
+    rcases Finset.mem_union.mp hd with h | h
+    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp h; have := (e1 p hp).2.2; omega
+    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp h; exact (e3 p hp).2.2
+  have hDsub : D ⊆ T.divisors.erase 1 := by
+    intro d hd
+    refine Finset.mem_erase.mpr ⟨by have := dlarge d hd; omega,
+      Nat.mem_divisors.mpr ⟨(Finset.dvd_prod_of_mem _ hd).trans budget, hT0⟩⟩
+  obtain ⟨hc1, hc2⟩ := abstract_compression T D hT0 (oddPrimes_of_odd T hTodd)
+    hDsub budget small
+  -- collisions: labels shared by both families
+  set C := D3.filter (fun d => d ∈ D1) with hC
+  set M := T.primeFactors.filter (fun r => 2 ≤ T.factorization r) with hM
+  have Cin3 : ∀ d ∈ C, d ∈ D3 := fun d hd => (Finset.mem_filter.mp hd).1
+  have Csq : ∀ d ∈ C, d * d ∣ T := by
+    intro d hd
+    obtain ⟨h3, h1⟩ := Finset.mem_filter.mp hd
+    exact (mul_dvd_mul (Finset.dvd_prod_of_mem _ h1) (Finset.dvd_prod_of_mem _ h3)).trans joint
+  have Cbig : ∀ d ∈ C, 3 ≤ d := fun d hd => dlarge d (Finset.mem_union_right _ (Cin3 d hd))
+  have Csum : (∑ d ∈ C, 1/(d:ℝ)) ≤ 2 * H := by
+    have cover : ∀ d ∈ C, ∃ r ∈ M, r ∣ d := by
+      intro d hd
+      have hne : d ≠ 1 := by have := Cbig d hd; omega
+      have hp := Nat.minFac_prime hne
+      have hsq : d.minFac ^ 2 ∣ T := by
+        rw [pow_two]
+        exact (mul_dvd_mul (Nat.minFac_dvd d) (Nat.minFac_dvd d)).trans (Csq d hd)
+      exact ⟨d.minFac, Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr
+        ⟨hp, (dvd_pow_self _ two_ne_zero).trans hsq, hT0⟩,
+        (hp.pow_dvd_iff_le_factorization hT0).mp hsq⟩, Nat.minFac_dvd d⟩
+    have hc := sum_le_cover C M (fun d => 1/(d:ℝ)) (fun r d => r ∣ d)
+      (fun _ _ => by positivity) cover
+    have hA := divisor_sum_le_two T hT0 small
+    have hCdiv : C ⊆ T.divisors := fun d hd =>
+      Finset.mem_of_mem_erase (hDsub (Finset.mem_union_right _ (Cin3 d hd)))
+    have hrows : (∑ r ∈ M, ∑ d ∈ C.filter (fun d => r ∣ d), 1/(d:ℝ)) ≤
+        ∑ r ∈ M, (1/(r:ℝ)) * 2 := by
+      apply Finset.sum_le_sum
+      intro r hr
+      have hrp := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hr).1
+      have h := divisor_row T r (C.filter (fun d => r ∣ d)) hT0 hrp.pos
+        (fun d hd => hCdiv (Finset.mem_filter.mp hd).1)
+        (fun d hd => (Finset.mem_filter.mp hd).2)
+      have : (0:ℝ) ≤ 1/(r:ℝ) := by positivity
+      nlinarith
+    have hMH : (∑ r ∈ M, 1/(r:ℝ)) ≤ H :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        (fun _ _ _ => by positivity)
+    rw [← Finset.sum_mul] at hrows
+    linarith
+  have Cprod : (∏ d ∈ C, 4*(d:ℝ)/(4*(d:ℝ)-1)) ≤ Real.exp (6 * H / 11) := by
+    rw [prod_eq_exp_sum_log _ _ (fun d hd => by
+      have : (3:ℝ) ≤ d := by exact_mod_cast Cbig d hd
+      exact div_pos (by linarith) (by linarith))]
+    apply Real.exp_le_exp.mpr
+    calc (∑ d ∈ C, Real.log (4*(d:ℝ)/(4*(d:ℝ)-1)))
+        ≤ ∑ d ∈ C, (3/11:ℝ) * (1/(d:ℝ)) :=
+          Finset.sum_le_sum (fun d hd => by
+            have h := shift4_log d (by exact_mod_cast Cbig d hd)
+            calc _ ≤ (3/11:ℝ)/d := h
+              _ = _ := by ring)
+      _ = (3/11:ℝ) * ∑ d ∈ C, 1/(d:ℝ) := by rw [Finset.mul_sum]
+      _ ≤ 6 * H / 11 := by linarith
+  -- real abundance split  2 = g(2) * (E1 * (E0 * E3)) * I
+  let g := fun p : ℕ => 1 + 1/(p:ℝ)^(n.factorization p)
+  have hab := abund_identity hn
+  rw [← Finset.mul_prod_erase _ _ h2, ← Finset.prod_sdiff hTsub] at hab
+  change g 2 * ((∏ p ∈ X, g p) * ∏ p ∈ T.primeFactors, g p) = 2 at hab
+  rw [← Finset.prod_filter_mul_prod_filter_not X
+    (fun p => p ^ n.factorization p % 8 = 1)] at hab
+  change g 2 * (((∏ p ∈ X1, g p) * ∏ p ∈ Xr, g p) * ∏ p ∈ T.primeFactors, g p) = 2 at hab
+  rw [← Finset.prod_filter_mul_prod_filter_not Xr
+    (fun p => p ^ n.factorization p = 3)] at hab
+  change g 2 * (((∏ p ∈ X1, g p) * ((∏ p ∈ X0, g p) * ∏ p ∈ X3, g p)) *
+    ∏ p ∈ T.primeFactors, g p) = 2 at hab
+  have hE1 : ∏ p ∈ X1, g p = ∏ d ∈ D1, 2*(d:ℝ)/(2*(d:ℝ)-1) := by
+    rw [Finset.prod_image inj1]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hc : (2:ℝ) * (lab n p : ℝ) = (p:ℝ) ^ n.factorization p + 1 := by
+      exact_mod_cast (e1 p hp).1
+    have hx : (p:ℝ) ^ n.factorization p ≠ 0 :=
+      pow_ne_zero _ (Nat.cast_ne_zero.mpr (ext p (mX1 p hp).1).1.ne_zero)
+    simp only [g]
+    rw [hc, add_sub_cancel_right]
+    field_simp
+  have hE3 : ∏ p ∈ X3, g p = ∏ d ∈ D3, 4*(d:ℝ)/(4*(d:ℝ)-1) := by
+    rw [Finset.prod_image inj3]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hc : (4:ℝ) * (lab4 n p : ℝ) = (p:ℝ) ^ n.factorization p + 1 := by
+      exact_mod_cast (e3 p hp).1
+    have hx : (p:ℝ) ^ n.factorization p ≠ 0 :=
+      pow_ne_zero _ (Nat.cast_ne_zero.mpr (ext p (mX3 p hp).1).1.ne_zero)
+    simp only [g]
+    rw [hc, add_sub_cancel_right]
+    field_simp
+  have hE0 : ∏ p ∈ X0, g p ≤ 4/3 := by
+    have hX0sub : X0 ⊆ {3} := by
+      intro p hp
+      obtain ⟨h1, h3⟩ := Finset.mem_filter.mp hp
+      have hpX := (Finset.mem_filter.mp h1).1
+      rw [Finset.mem_singleton]
+      exact prime_pow_eq (ext p hpX).1 Nat.prime_three (ext p hpX).2.1
+        (h3.trans (pow_one 3).symm)
+    have hval : ∀ p ∈ X0, g p = 4/3 := by
+      intro p hp
+      have h3 : (p:ℝ) ^ n.factorization p = 3 := by
+        exact_mod_cast (Finset.mem_filter.mp hp).2
+      simp only [g]
+      rw [h3]
+      norm_num
+    rw [Finset.prod_congr rfl hval, Finset.prod_const]
+    have hc := Finset.card_le_card hX0sub
+    rw [Finset.card_singleton] at hc
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hc with h | h <;> rw [h] <;> norm_num
+  have hI : ∏ p ∈ T.primeFactors, g p ≤
+      ∏ r ∈ T.primeFactors, (1 + 1/(r:ℝ)^(T.factorization r)) := by
+    apply Finset.prod_le_prod (fun _ _ => by positivity)
+    intro r hr
+    have hle : T.factorization r ≤ n.factorization r :=
+      ((Nat.factorization_le_iff_dvd hT0 hn0).mpr hTdvd) r
+    have h1r : (1:ℝ) ≤ r := by
+      exact_mod_cast (Nat.prime_of_mem_primeFactors hr).one_lt.le
+    have := one_div_pow_le_one_div_pow_of_le h1r hle
+    simp only [g]
+    linarith
+  -- separate the collided labels
+  set D3' := D3.filter (fun d => d ∉ D1) with hD3'
+  have hsplit3 : (∏ d ∈ D3, 4*(d:ℝ)/(4*(d:ℝ)-1)) =
+      (∏ d ∈ C, 4*(d:ℝ)/(4*(d:ℝ)-1)) * ∏ d ∈ D3', 4*(d:ℝ)/(4*(d:ℝ)-1) :=
+    (Finset.prod_filter_mul_prod_filter_not D3 (fun d => d ∈ D1) _).symm
+  have hDunion : D = D1 ∪ D3' := by
+    ext d
+    simp only [hD, hD3', Finset.mem_union, Finset.mem_filter]
+    tauto
+  have hDdisj : Disjoint D1 D3' := by
+    rw [Finset.disjoint_left]
+    intro d h1 h3
+    exact (Finset.mem_filter.mp h3).2 h1
+  have hFD : (∏ d ∈ D, 2*(d:ℝ)/(2*(d:ℝ)-1)) = (∏ d ∈ D1, 2*(d:ℝ)/(2*(d:ℝ)-1)) *
+      ∏ d ∈ D3', 2*(d:ℝ)/(2*(d:ℝ)-1) := by
+    rw [hDunion, Finset.prod_union hDdisj]
+  have D1big : ∀ d ∈ D1, 1 ≤ d := fun d hd => by
+    have := dlarge d (Finset.mem_union_left _ hd); omega
+  have D3'big : ∀ d ∈ D3', 1 ≤ d := fun d hd => by
+    have := dlarge d (Finset.mem_union_right _ (Finset.mem_filter.mp hd).1); omega
+  have hG3 : (∏ d ∈ D3', 4*(d:ℝ)/(4*(d:ℝ)-1)) ≤ ∏ d ∈ D3', 2*(d:ℝ)/(2*(d:ℝ)-1) := by
+    apply Finset.prod_le_prod
+    · intro d hd
+      have : (1:ℝ) ≤ d := by exact_mod_cast D3'big d hd
+      exact (div_pos (by linarith) (by linarith)).le
+    · intro d hd
+      exact shift4_le_shift2 d (by exact_mod_cast D3'big d hd)
+  have hg2 : g 2 = 1 + 1/(2:ℝ)^a := by simp only [g, ha_def]; push_cast; ring
+  rw [hE1, hE3, hsplit3, hg2] at hab
+  -- abbreviations
+  have hP1 := prodF_nonneg D1 D1big
+  have hQ3 := prodF_nonneg D3' D3'big
+  have hP3 := prodG_nonneg D3' D3'big
+  have hPC := prodG_nonneg C (fun d hd => by have := Cbig d hd; omega)
+  have hI0 : 0 ≤ ∏ p ∈ T.primeFactors, g p := Finset.prod_nonneg (fun _ _ => by positivity)
+  have hE00 : 0 ≤ ∏ p ∈ X0, g p := Finset.prod_nonneg (fun _ _ => by positivity)
+  have hcomp := hc1.trans hc2
+  rw [hFD] at hcomp
+  have hb0 : 0 ≤ 1 + 1/(2:ℝ)^a := by positivity
+  have hexp : Real.exp (45 * H / 22) = Real.exp (3 * H / 2) * Real.exp (6 * H / 11) := by
+    rw [← Real.exp_add]; ring_nf
+  generalize ∏ d ∈ D1, 2*(d:ℝ)/(2*(d:ℝ)-1) = P1 at hab hcomp hP1
+  generalize ∏ d ∈ D3', 2*(d:ℝ)/(2*(d:ℝ)-1) = Q3 at hab hcomp hQ3 hG3
+  generalize ∏ d ∈ D3', 4*(d:ℝ)/(4*(d:ℝ)-1) = P3 at hab hP3 hG3
+  generalize ∏ d ∈ C, 4*(d:ℝ)/(4*(d:ℝ)-1) = PC at hab hPC Cprod
+  generalize ∏ p ∈ T.primeFactors, g p = I at hab hI hI0
+  generalize ∏ r ∈ T.primeFactors, (1 + 1/(r:ℝ)^(T.factorization r)) = IT at hI hcomp
+  generalize ∏ p ∈ X0, g p = E0 at hab hE0 hE00
+  generalize 1 + 1/(2:ℝ)^a = b at hab hb0 ⊢
+  rw [hexp]
+  have hIT0 : 0 ≤ IT := hI0.trans hI
+  have step1 : P1 * P3 * I ≤ P1 * Q3 * IT :=
+    mul_le_mul (mul_le_mul_of_nonneg_left hG3 hP1) hI hI0 (mul_nonneg hP1 hQ3)
+  have step2 : E0 * (P1 * P3 * I) ≤ (4/3) * Real.exp (3 * H / 2) :=
+    mul_le_mul hE0 (step1.trans (by linarith [hcomp, show IT * (P1 * Q3) = P1 * Q3 * IT by ring]))
+      (by positivity) (by norm_num)
+  have step3 : E0 * (P1 * P3 * I) * PC ≤ (4/3) * Real.exp (3 * H / 2) * Real.exp (6 * H / 11) :=
+    mul_le_mul step2 Cprod hPC (by positivity)
+  calc (2:ℝ) = b * (E0 * (P1 * P3 * I) * PC) := by rw [← hab]; ring
+    _ ≤ b * ((4/3) * Real.exp (3 * H / 2) * Real.exp (6 * H / 11)) :=
+        mul_le_mul_of_nonneg_left step3 hb0
+    _ = _ := by ring
+
+/-- Every unitary perfect number is even (proved here from the definition,
+independently of the stubbed upstream `even_of_isUnitaryPerfect`). -/
+theorem factorization_two_pos {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
+    0 < n.factorization 2 := by
+  classical
+  have hn0 : n ≠ 0 := hn.2.ne'
+  by_contra h0
+  have h0' : n.factorization 2 = 0 := by omega
+  have hnot2 : ¬ 2 ∣ n := fun h =>
+    absurd (Nat.prime_two.factorization_pos_of_dvd hn0 h) (by omega)
+  have hf := prod_formula hn
+  have hpow : 2 ^ n.primeFactors.card ∣ 2 * n := by
+    rw [← hf, ← Finset.prod_const]
+    apply Finset.prod_dvd_prod_of_dvd
+    intro p hp
+    have hpp := Nat.prime_of_mem_primeFactors hp
+    have hp2 : p ≠ 2 := by rintro rfl; exact hnot2 (Nat.dvd_of_mem_primeFactors hp)
+    have hodd : Odd p := hpp.odd_of_ne_two hp2
+    have : Odd (p ^ n.factorization p) := hodd.pow
+    rw [← even_iff_two_dvd, add_comm]
+    exact this.add_one
+  have hcard : n.primeFactors.card ≤ 1 := by
+    by_contra hc
+    replace hc : 2 ≤ n.primeFactors.card := by omega
+    have h4 : 2 ^ 2 ∣ 2 * n := (Nat.pow_dvd_pow 2 hc).trans hpow
+    have : 2 ∣ n := by
+      rw [show 2 ^ 2 = 2 * 2 by norm_num] at h4
+      exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) h4
+    exact hnot2 this
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcard with hc | hc
+  · have hemp := Finset.card_eq_zero.mp hc
+    rw [hemp, Finset.prod_empty] at hf
+    omega
+  · obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hc
+    have hself := prod_pow_self hn0
+    rw [hp, Finset.prod_singleton] at hf hself
+    rw [hself] at hf
+    have hn1 : n = 1 := by omega
+    rw [hn1] at hp
+    simp at hp
+
+/-- Odd binary exponent: `H ≥ (22/45) log(3/(2(1+2^{-a})))`. Tight at `n = 6`. -/
+theorem upn_reciprocal_log_bound_odd {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (ha : Odd (n.factorization 2)) :
+    (22/45:ℝ) * Real.log (3 / (2 * (1 + 1/(2:ℝ)^(n.factorization 2)))) ≤
+      ∑ r ∈ (n / (2 ^ n.factorization 2 * (2 ^ n.factorization 2 + 1))).primeFactors,
+        1/(r:ℝ) := by
+  have ha0 : 0 < n.factorization 2 := ha.pos
+  set H := ∑ r ∈ (n / (2 ^ n.factorization 2 * (2 ^ n.factorization 2 + 1))).primeFactors,
+    1/(r:ℝ)
+  set b := 1 + 1/(2:ℝ)^(n.factorization 2) with hb
+  have hb1 : (1:ℝ) ≤ b := by
+    have : (0:ℝ) ≤ 1/(2:ℝ)^(n.factorization 2) := by positivity
+    linarith
+  have hq : 0 < 3 / (2 * b) := by positivity
+  by_cases hH : H ≤ 1/2
+  · have h := upn_compression_core_odd hn rfl ha (upn_decomp hn ha0) hH
+    have hle : 3 / (2 * b) ≤ Real.exp (45 * H / 22) := by
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith [Real.exp_pos (45 * H / 22)]
+    have hl := Real.log_le_log hq hle
+    rw [Real.log_exp] at hl
+    linarith
+  · have hl := Real.log_le_sub_one_of_pos hq
+    have h32 : 3 / (2 * b) ≤ 3 / 2 := by
+      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+      nlinarith
+    linarith
+
+/-- PARITY-FREE BOUND. Every unitary perfect number `n`, with `a = v₂(n)` and
+`T = n / (2^a (2^a+1))`, satisfies `H ≥ (22/45) log(3/(2(1+2^{-a})))`. No
+hypothesis on `a`; for even `a` the stronger `upn_reciprocal_log_bound` holds. -/
+theorem upn_reciprocal_log_bound_all {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
+    (22/45:ℝ) * Real.log (3 / (2 * (1 + 1/(2:ℝ)^(n.factorization 2)))) ≤
+      ∑ r ∈ (n / (2 ^ n.factorization 2 * (2 ^ n.factorization 2 + 1))).primeFactors,
+        1/(r:ℝ) := by
+  rcases Nat.even_or_odd (n.factorization 2) with he | ho
+  · have ha0 := factorization_two_pos hn
+    have h := upn_reciprocal_log_bound hn he ha0
+    set H := ∑ r ∈ (n / (2 ^ n.factorization 2 * (2 ^ n.factorization 2 + 1))).primeFactors,
+      1/(r:ℝ)
+    set b := 1 + 1/(2:ℝ)^(n.factorization 2)
+    have hb1 : (1:ℝ) ≤ b := by
+      have : (0:ℝ) ≤ 1/(2:ℝ)^(n.factorization 2) := by positivity
+      linarith
+    have hb2 : b ≤ 3/2 := by
+      have : (2:ℝ) ≤ 2^(n.factorization 2) := by
+        calc (2:ℝ) = 2^1 := by norm_num
+          _ ≤ 2^(n.factorization 2) := pow_le_pow_right₀ (by norm_num) ha0
+      have : 1/(2:ℝ)^(n.factorization 2) ≤ 1/2 := one_div_le_one_div_of_le (by norm_num) this
+      linarith
+    have hH0 : 0 ≤ H := Finset.sum_nonneg (fun _ _ => by positivity)
+    have hL1 : 0 ≤ Real.log (3 / (2 * b)) :=
+      Real.log_nonneg (by rw [le_div_iff₀ (by positivity)]; linarith)
+    have hL12 : Real.log (3 / (2 * b)) ≤ Real.log (2 / b) :=
+      Real.log_le_log (by positivity) (by
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith)
+    nlinarith
+  · exact upn_reciprocal_log_bound_odd hn ho
+
+lemma log_four_thirds : (2864/10000:ℝ) < Real.log (4/3:ℝ) := by
+  have h := Real.sum_range_le_log_div (x := (1/7:ℝ)) (by norm_num) (by norm_num) 2
+  norm_num [Finset.sum_range_succ] at h
+  linarith
+
+/-- Odd `a = v₂(n) ≥ 3`: `H > 7/50`. -/
+theorem upn_reciprocal_gt_odd {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (ha : Odd (n.factorization 2)) (ha3 : 3 ≤ n.factorization 2) :
+    (7/50:ℝ) <
+      ∑ r ∈ (n / (2 ^ n.factorization 2 * (2 ^ n.factorization 2 + 1))).primeFactors,
+        1/(r:ℝ) := by
+  have h := upn_reciprocal_log_bound_odd hn ha
+  have hp : 1/(2:ℝ)^(n.factorization 2) ≤ 1/2^3 :=
+    one_div_pow_le_one_div_pow_of_le (by norm_num) ha3
+  have hpos : (0:ℝ) < 1/(2:ℝ)^(n.factorization 2) := by positivity
+  have hmono : Real.log (4/3:ℝ) ≤ Real.log (3 / (2 * (1 + 1/(2:ℝ)^(n.factorization 2)))) :=
+    Real.log_le_log (by norm_num) (by
+      rw [le_div_iff₀ (by positivity)]
+      norm_num at hp ⊢
+      nlinarith)
+  have := log_four_thirds
+  linarith
+
+end Erdos1052Compression.UPN
 
 #print axioms Erdos1052Compression.log_lower
 #print axioms Erdos1052Compression.log_upper
@@ -931,3 +1454,17 @@ end Erdos1052Compression.UPN
 #print axioms Erdos1052Compression.UPN.upn_decomp
 #print axioms Erdos1052Compression.UPN.upn_reciprocal_log_bound
 #print axioms Erdos1052Compression.UPN.upn_reciprocal_gt
+#print axioms Erdos1052Compression.UPN.prime_pow_eq
+#print axioms Erdos1052Compression.UPN.mod_eight_of_dvd
+#print axioms Erdos1052Compression.UPN.pow_mod_eight
+#print axioms Erdos1052Compression.UPN.shift4_log
+#print axioms Erdos1052Compression.UPN.shift4_le_shift2
+#print axioms Erdos1052Compression.UPN.upn_setup
+#print axioms Erdos1052Compression.UPN.prodF_nonneg
+#print axioms Erdos1052Compression.UPN.prodG_nonneg
+#print axioms Erdos1052Compression.UPN.upn_compression_core_odd
+#print axioms Erdos1052Compression.UPN.factorization_two_pos
+#print axioms Erdos1052Compression.UPN.upn_reciprocal_log_bound_odd
+#print axioms Erdos1052Compression.UPN.upn_reciprocal_log_bound_all
+#print axioms Erdos1052Compression.UPN.log_four_thirds
+#print axioms Erdos1052Compression.UPN.upn_reciprocal_gt_odd
