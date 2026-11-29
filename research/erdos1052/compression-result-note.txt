@@ -1,0 +1,16 @@
+DONE: Written exterior-budget compression proof giving H >= (2/3)log(2/(1+2^-a)) for EVERY positive even a=v2(n), T=n/[2^a(2^a+1)], H=sum_{r|T prime}1/r. In particular H>23/50=0.46 for a>=10. This is a partial necessary bound, not root finiteness. Analytic and key combinatorial lemmas are Lean-checked; application to UPNs is NOT formalized end to end. Local full proof: research/erdos1052/compression-proof.txt; core: CompressionCore.lean.
+
+Abstract statement: T positive odd, R=primeFactors T, t_r=v_r(T), D distinct nontrivial divisors with PRODUCT D dividing T. If H<=1/2, then
+  [prod_R(1+r^-t_r)] [prod_D 2d/(2d-1)]
+    <= prod_R 2(r+1)/(2r-1) <= exp(3H/2).
+Unlike individual divisor inclusion, PRODUCT divisibility supplies prime-use uniqueness.
+
+Proof: A=sum_{d|T}1/d<=1/(1-H)<=2. Put M={r:t_r>=2}, S=sum_M1/r, U=prod_R(1+1/r). Loss from repeated residual exponents:
+log((1+1/r)/(1+1/r^t)) >= log((r²+r)/(r²+1)) >= 2(r-1)/(2r²+r+1) >= 6/(11r), r>=3,t>=2.
+Hence log I<=log U-(6/11)S.
+
+Let D_bad={d in D: exists r in M, r|d and d!=r}. On D_base=D minus D_bad, choose each d's least prime r. Choices are distinct: if r in M then d=r; otherwise t_r=1 and two such labels would make r² divide product D and T. Thus product_base F(d)<=prod_R F(r), F(d)=2d/(2d-1), since F decreases.
+
+For bad d, proper odd cofactor gives d>=9, so log F(d)<=1/(2d-1)<=9/(17d). For fixed repeated r, d->d/r injects labels r|d,d!=r into nontrivial divisors of T. Thus sum 1/d<=(A-1)/r. A union bound yields log E<=sum_Rlog F(r)+(9/17)(A-1)S. Since A<=2 and 9/17<6/11, the repeated-component loss pays the entire bad-label contribution, proving compression. Finally log[2(r+1)/(2r-1)] <=(x-1/x)/2 <=3/(2r), x=2(r+1)/(2r-1).
+
+UPN bridge: for even a, every exterior component x=p^e (p not dividing T) has p|2^a+1, p=1 mod4, x+1=2d, d>1 odd. Odd-part cancellation gives T=prod_{p odd}oddpart(p^e+1), hence PRODUCT of exterior d divides T. They are distinct. Actual residual e_r>=t_r supplies the correct upper residual product. Therefore 2<=(1+2^-a)exp(3H/2) if H<=1/2. If H>1/2 the claimed logarithmic bound is automatic. For a>=10 use log(2048/1025)>69/100, checked via two terms of the atanh series at z=1023/3073. No scalar hypotheses about UPNs are assumed in the written argument. Please audit the combinatorial budget step; novelty beyond the reviewed work is not asserted.

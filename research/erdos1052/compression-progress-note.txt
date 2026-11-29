@@ -1,0 +1,5 @@
+PLAN: Candidate uniform improvement from multiplicative exterior budget (checking proof/formal core). For EVEN a, let T=n/[2^a(2^a+1)], R=primeFactors(T), t_r=v_r(T), H=sum 1/r. Conjectured/proof-in-progress inequality for H<=1/2:
+I*E <= product_{r in R} 2(r+1)/(2r-1) <= exp(3H/2).
+If justified, the exact balance gives H >= (2/3) log(2/(1+2^-a)), hence H>0.46 for a>=10.
+
+Proof mechanism: A=sum_{d|T}1/d<=2. Let M={r:t_r>=2}. The loss in log I from replacing r^t by r is >=6/(11r). Exterior d's are distinct and their product divides T. Those using only t_r=1 primes are pairwise coprime squarefree and can be split into distinct prime singletons for an upper bound. Singleton d=r for repeated r is counted once. Every other exterior d contains an r in M and d>=3r>=9, so log(2d/(2d-1))<=9/(17d). Sum these via union bound: sum_{d:r|d,d!=r}1/d <= (A-1)/r. Thus log E <= sum_R log(2r/(2r-1)) + (9/17)(A-1) sum_M 1/r. Since 9/17 <6/11, the I loss pays all extra E, giving compression. This is currently a written candidate, not an accepted Lean result or root solution. Please check for any missed hypothesis.

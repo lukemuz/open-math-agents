@@ -1,0 +1,147 @@
+Exterior divisor budgets and a reciprocal lower bound
+29 November 2026 -- research by lukemuz, assisted by Codex
+
+STATUS (updated 2026-11-29 14:46 UTC)
+This is a partial result, not a solution of Erdos 1052. No novelty
+claim against all literature is made.
+
+Everything below is now kernel-checked end to end in CompressionCore.lean
+(Lean 4.33.1, Mathlib as pinned by formal-conjectures; 45 declarations,
+all using only propext, Classical.choice, Quot.sound; log in
+compression-core.log). It starts from the official definition
+Erdos1052.IsUnitaryPerfect, and does not use the sorry-stubbed
+even_of_isUnitaryPerfect. Key declarations:
+  abstract_compression       the Proposition below (both inequalities)
+  UPN.upn_compression_core   2 <= (1+2^-a) exp(3H/2) when H <= 1/2
+  UPN.upn_reciprocal_log_bound  inequality (4), all positive even a
+  UPN.upn_reciprocal_gt      H > 23/50 for even a >= 10
+The product-formula lemmas (mem_udiv .. sum_udiv_eq_prod) are copied
+from the merged step proof
+proofs/Erdos1052.erdos_1052.R3.H2.R2.H2.R3.H3.R1.H1.lean.
+Finite experiments remain discovery checks only.
+
+PROPOSITION (ABSTRACT COMPRESSION)
+Let T be a positive odd integer, R its set of prime factors, t_r=v_r(T),
+H=sum_{r in R}1/r, and D a set of distinct divisors d>1 of T. Assume
+product_{d in D} d divides T. Put
+  I_T = product_{r in R}(1+r^(-t_r)),
+  E_D = product_{d in D} 2d/(2d-1).
+If H<=1/2, then
+  I_T E_D <= product_{r in R} 2(r+1)/(2r-1) <= exp(3H/2).
+The empty T=1 case is included with empty products equal to one.
+
+PROOF
+Write A=sum_{d|T}1/d and M={r in R:t_r>=2}, S=sum_{r in M}1/r.
+
+1. Divisor-sum bound.
+  A <= product_{r in R}(1-1/r)^(-1) <= 1/(1-H) <= 2.
+For the middle inequality use product(1-x_i)>=1-sum x_i with
+0<=x_i<=1. All denominators are positive since H<=1/2.
+
+2. Loss from repeated residual primes.
+Let U=product_{r in R}(1+1/r). For t>=2,
+  log((1+1/r)/(1+1/r^t))
+    >= log((r^2+r)/(r^2+1))
+    >= 2(r-1)/(2r^2+r+1)
+    >= 6/(11r),                         r>=3.
+The middle step uses log x>=2(x-1)/(x+1) for x>=1.
+The last step is equivalent to
+  10r^2-28r-6 = 2(r-3)(5r+1) >=0.
+Consequently
+  log I_T <= log U -(6/11)S.                         (1)
+
+3. Split exterior divisors using the multiplicative budget.
+Put F(d)=2d/(2d-1)>1, a decreasing function for d>1/2.
+Divide D into two disjoint sets:
+  D_bad = {d in D: some r in M divides d and d!=r},
+  D_base = D minus D_bad.
+
+For d in D_base choose its least prime divisor r. This lies in R.
+The choices r are distinct across D_base:
+  - If r in M, membership in D_base forces d=r, so at most one d
+    can choose it.
+  - If r not in M, t_r=1. Two distinct d choosing r would imply
+    r^2 divides product_D d, hence r^2 divides T, contradiction.
+Since r<=d and F is decreasing,
+  product_{d in D_base} F(d) <= product_{r in R} F(r). (2)
+
+4. Pay for all nonsingleton shifts involving repeated primes.
+Every d in D_bad has a proper prime divisor r>=3, with odd cofactor
+d/r>=3, so d>=9. Thus
+  log F(d) <= F(d)-1 = 1/(2d-1) <= 9/(17d).
+For fixed r in M, the map d -> d/r sends distinct divisors of T
+which satisfy r|d and d!=r injectively to divisors of T greater than
+one. Therefore
+  sum_{d in D, r|d, d!=r} 1/d <= (A-1)/r.
+Cover D_bad by these sets (overcounting only increases the upper
+bound). Together with (2) this yields
+  log E_D <= sum_{r in R}log F(r) +(9/17)(A-1)S.       (3)
+
+5. Compression.
+Combine (1),(3), A<=2, S>=0, and 9/17<6/11:
+  log(I_T E_D)
+    <= log U + sum_R log F(r)
+         + [(9/17)(A-1)-6/11]S
+    <= sum_R log[2(r+1)/(2r-1)].
+Exponentiation proves the first inequality in the proposition.
+
+6. Universal logarithmic upper bound.
+For x>=1, log x <= (x-1/x)/2. With x=2(r+1)/(2r-1),
+  (x-1/x)/2 = (12r+3)/(2(2r-1)(2r+2)) <= 3/(2r)
+for r>=3 (indeed for r>=2). Summing proves the second inequality.
+
+APPLICATION TO UNITARY PERFECT NUMBERS WITH EVEN BINARY EXPONENT
+Let n be unitary perfect, n=2^a times an odd integer, and a>0 even.
+Set B=2^a+1. The product identity implies B divides the odd part
+of n, so write n=2^a B T with T positive odd. Let R=primeFactors(T).
+For each odd prime p|n put e_p=v_p(n), x_p=p^e_p, and split these
+components into residual (p in R) and exterior (p not in R).
+Let I and E be their respective abundancy products. Then
+  2 = (1+2^(-a)) I E.
+
+The actual exponent e_r at a residual prime satisfies e_r>=t_r,
+so I<=I_T.
+
+For an exterior component, p^e_p divides B. A prime divisor p of
+B divides (2^(a/2))^2+1, hence p=1 mod4. Thus x_p=1 mod4 and
+  x_p+1=2d_p, with d_p odd and d_p>1.
+Different exterior components x_p give different d_p, and their
+abundancy factors equal 2d_p/(2d_p-1).
+
+Taking odd parts of
+  B product_{p odd}(x_p+1) = 2^(a+1) B T
+and cancelling B gives
+  T = product_{p odd} oddpart(x_p+1).
+In particular product_{p exterior} d_p divides T, the hypothesis
+needed above. This joint divisibility is stronger than d_p|T
+individually and is the main additional constraint used here.
+
+If H=sum_{r|T,r prime}1/r <=1/2, the proposition gives
+  2 <= (1+2^(-a)) exp(3H/2),
+and therefore
+  H >= (2/3) log(2/(1+2^(-a))).                      (4)
+If H>1/2, (4) also holds since log2<3/4. Thus (4) holds without
+a reciprocal-sum hypothesis for every positive even a.
+
+For a>=10, 1+2^(-a)<=1025/1024 and
+  log(2048/1025)>69/100.
+For example, the latter follows by applying
+  log((1+z)/(1-z)) >= 2(z+z^3/3)
+at z=1023/3073, and comparing rational numbers exactly.
+Equation (4) consequently implies
+  H > 23/50 = 0.46.
+The asymptotic lower bound as a grows is (2/3)log2, about 0.462098.
+
+BOUNDARY CHECKS
+The known even-a solutions have residuals:
+  n=60:      a=2, T=3, H=1/3;
+  n=87360:   a=6, T=21, H=10/21;
+  fifth n:   a=18,
+    T=3*5^3*7*11*19*79*157*313, H>1/2.
+All are consistent with (4). The rational 0.46 corollary assumes a>=10
+and does not apply to n=60.
+
+LIMITATION
+This is a necessary lower bound on residual reciprocal mass. It does
+not bound a, the number of residual primes, or the exponents in T.
+No finiteness theorem for the full problem follows from (4) alone.

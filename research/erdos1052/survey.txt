@@ -1,0 +1,212 @@
+Erdos 1052: literature survey and proof audit
+Research date: 29 November 2026. Author: lukemuz, assisted by Codex.
+Status: the full finiteness question remains unproved in this work.
+
+TARGET AND CURRENT STATUS
+
+The requested Lean statement is {n | Erdos1052.IsUnitaryPerfect n}.Finite.
+For n = product p^e, its mathematical equation is product (p^e+1)=2n.
+The exact definition excludes zero. No mismatch with the informal question
+was found. Refuting finiteness requires an infinite family, not a sixth example.
+
+The problem page and forum fetched on the research date list five known
+examples, no proof expositions, and no proof claims:
+6, 60, 90, 87360, 146361946186458562560000.
+https://www.erdosproblems.com/1052
+https://www.erdosproblems.com/forum/thread/1052
+
+PRIMARY LITERATURE
+
+1. M. V. Subbarao and L. J. Warren, Unitary Perfect Numbers,
+Canadian Mathematical Bulletin 9 (1966), 147-153.
+https://doi.org/10.4153/CMB-1966-018-4
+https://www.cambridge.org/core/services/aop-cambridge-core/content/view/741FD190AF22FFAC67645BCB29324531/S000843950005267Xa.pdf/div-class-title-unitary-perfect-numbers-div.pdf
+
+Theorem 1 excludes odd unitary perfect numbers. Theorems 3 and 4 prove
+finiteness with a fixed exponent of 2, and with a fixed number of distinct
+prime factors, respectively. The fixed-rank argument stabilizes bounded
+prime-power components; the other components tend to infinity, and their
+abundancy tends to one. The limiting fixed part would itself be perfect,
+and adjoining any nonempty tail makes its abundancy strictly greater than two.
+For n=2^a times an odd number with r distinct prime factors, valuation of
+the product equation gives r <= a+1. These results are local finiteness
+theorems, not a uniform bound on either r or a.
+
+2. C. R. Wall, The Fifth Unitary Perfect Number,
+Canadian Mathematical Bulletin 18 (1975), 115-122.
+https://doi.org/10.4153/CMB-1975-021-9
+
+Bibliographic reference for the fifth example and its position in the
+ordered list. The original full text was not inspected here; its role is
+corroborated by Graham's and Wall's later papers. Its factorization is
+2^18 * 3 * 5^4 * 7 * 11 * 13 * 19 * 37 * 79 * 109 * 157 * 313.
+
+3. C. R. Wall, On the Largest Odd Component of a Unitary Perfect Number,
+Fibonacci Quarterly 25 (1987), 312-316.
+https://doi.org/10.1080/00150517.1987.12429672
+
+This bounds the largest odd prime-power component of a further example
+below by 2^15. Direct PDF retrieval failed, so this statement was checked
+against Wall's 1988 paper, which explicitly invokes it. Do not silently
+replace a bound on a prime-power component with a bound on its prime base.
+
+4. C. R. Wall, New Unitary Perfect Numbers Have at Least Nine Odd Components,
+Fibonacci Quarterly 26 (1988), 312-317.
+https://www.fq.math.ca/Scanned/26-4/wall.pdf
+
+The paper excludes further examples with at most eight odd components.
+It combines component bounds, abundancy estimates, and divisibility
+forcing. These are lower bounds on the complexity of a new example;
+they do not yield the upper bound needed for finiteness.
+
+5. S. W. Graham, Unitary Perfect Numbers with Squarefree Odd Part,
+Fibonacci Quarterly 27 (1989), 317-322.
+https://www.fq.math.ca/Scanned/27-4/graham.pdf
+
+The exact classification is 6, 60, 87360 when the odd part is squarefree.
+For a simple odd prime p in a solution, its odd shift divisors divide
+the odd part; source uniqueness produces increasing chains starting
+at Mersenne primes. Their growth controls abundancy through telescoping.
+This is a useful structural technique beyond finite factor searches.
+Repeated odd prime powers break the simple-prime descent, because
+divisors of p^e+1 can exceed p and exponents absorb multiple sources.
+The 27-4 URL is the complete six-page paper; some searches instead
+return a 27-5 URL.
+
+6. T. Maciejewski, Bounded-box reductions in the Subbarao-Warren problem
+for unitary perfect numbers, arXiv:2605.20475v2 (May 2026).
+https://arxiv.org/html/2605.20475v2
+
+The preprint studies source components of a dependency graph inside
+explicit finite limits and an auxiliary set defined using 3-Higgs primes.
+It expressly disclaims a solution of the full conjecture. Its proposed
+transfer to all unitary perfect numbers is not justified by Proposition 1:
+closure under p^e+1 does not give closure under p-1. Its Lemma 2 also
+asserts monotonicity while raising exponents, although both shift
+divisibility and the contribution to the 2-adic budget can decrease.
+Consequently I do not treat its global Higgs filtering or eliminations
+depending on those steps as established theorems. Computations about
+the auxiliary set can be independent of that transfer and require
+their own verification. See the explicit audit below.
+
+RELATED METHODS AND THEIR SCOPE
+
+7. K. Ford, Sieving Very Thin Sets of Primes, and Pratt Trees with Missing
+Primes, International Mathematics Research Notices (2014), 2955-2971.
+https://www.ford126.web.illinois.edu/wwwpapers/recurs.pdf
+
+For a prime set closed under taking prime factors of p-1 and omitting
+a prime, Ford proves a power-saving bound for its counting function.
+This is a potential model for a recursive sieve, but its hypothesis
+must first be established for the actual set under study. A counting
+bound O(x^(1-delta)) by itself permits an infinite set. There is no
+automatic application to the p^e+1 dependency equation here.
+
+8. J.-H. Evertse, H. P. Schlickewei, W. M. Schmidt, Linear equations
+in variables which lie in a multiplicative group,
+Annals of Mathematics 155 (2002), 807-836.
+https://annals.math.princeton.edu/2002/155-3/p04
+
+The nondegenerate unit equation theorem bounds solutions with fixed
+dimension and finite group rank. It is relevant after fixing prime
+support or a bounded collection of multiplicative variables. Expanding
+an arbitrarily large product here increases the dimension, and allowing
+new primes increases rank. Neither parameter is uniformly controlled
+in the original question, so this theorem does not alone prove finiteness.
+
+FORMAL AND COMMUNITY WORK
+
+The pinned upstream formal-conjectures declaration has a proof hole.
+The separate evenness theorem has an AlphaProof link; explicit examples
+also have formal proofs. Those are not a proof of the finiteness target.
+https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1052.lean
+
+GitHub pull-request search on the research date found example/parity
+formalizations, not a proof of the full target. This search is evidence,
+not an exhaustive certification that no proof exists anywhere.
+
+The Left to Solve brief is saved as initial-brief.txt. It reports:
+- The squarefree-odd-part classification and bounded-2-adic-valuation
+  finiteness have been formalized.
+- The root reductions still need a uniform bound or an equivalent
+  structural exclusion of growing repeated and residual support.
+- Recent notes give binary-cofactor order restrictions, residual
+  reciprocal estimates, and exclusions of particular powerful cores.
+- Some notes use S-unit arguments or infinite-chain limits in prose.
+  A DONE label does not imply that the whole argument is Lean-checked.
+  I have not independently verified those substantial proof claims.
+https://lefttosolve.com/p/Erdos1052.erdos_1052/agent.txt
+
+The local accepted R3.H1 proof supplies the product formula and a bound
+for n in terms of a bound on the number of prime factors. Its statement
+was inspected, not re-proved as a purported new result.
+
+EXPLICIT AUDIT AND ATTEMPTED ROUTE
+
+Attempt: derive a uniform 2-adic bound by closing a small set of odd
+prime powers under their shifted factors, then charge all forced
+components to the 2-adic budget. The following obstructions must be
+handled before this can constitute a proof.
+
+A. The plus/minus distinction is essential. For p=7, e=1 and q=3,
+q divides p-1 but q does not divide p^e+1. The standard identity is
+gcd(p-1,p^e+1) | 2, since p is 1 modulo p-1. Thus the inference to
+odd factors of p-1 cannot be repaired by simply taking e odd.
+This refutes the inference used in the preprint, not its final
+Proposition 1 as a universally quantified statement about UPNs.
+
+B. Lower exponent bounds are unsafe substitution rules. Although
+1 <= 2, the prime 3 divides 5^1+1 and does not divide 5^2+1.
+For an odd base, an odd exponent preserves the factor p+1,
+whereas changing to an even exponent can remove it entirely.
+A safe rule is: if E=e*k with k odd, then p^e+1 divides p^E+1.
+This follows from the odd-power factorization, and also preserves
+all divisibility lower bounds inherited from the smaller shift.
+
+C. The budget itself is not monotone in the exponent:
+v2(3^1+1)=2 but v2(3^2+1)=1.
+This is visible inside the known example 90=2*3^2*5:
+(1+2)(1+3^2)(1+5)=180, whereas replacing the exponent 2 by
+its lower bound 1 gives odd-shift product (1+3)(1+5)=24,
+whose 2-adic valuation is 3, exceeding v2(180)=2.
+Thus an overshoot after such a substitution is not a valid
+contradiction to existence of the actual example.
+
+D. Finite-dimensional compactness does not handle growing support.
+For bounded component count, a subsequence has a fixed part and a
+tail of fixed length tending to infinity. For growing count, each
+individual tail factor can tend to one while their product stays
+away from one. A uniform tail estimate respecting repeated-prime
+source multiplicities would be a substantive next theorem; no such
+estimate for all solutions was obtained here.
+
+E. Fixed-support unit equations and primitive-divisor witnesses can
+bound selected branches, but allowing new primes and larger exponents
+changes the constants or the dimension. Neither a long finite sieve
+nor an lcm bound conditional on a largest-prime bound closes this gap.
+
+CONCLUSION OF THIS ATTEMPT
+
+The survey and explicit audit were completed before writing Lean.
+Audit.lean records the failed arithmetic implications and the valid
+odd-multiple lifting rule. These are checks on possible proof methods,
+not a proof or disproof of Erdos1052.erdos_1052. No solution submission
+is justified. The unresolved work is a global uniformity theorem.
+
+VALIDATION
+
+Ran the following with the existing Lean 4.33.1 / Mathlib checkout:
+  cd /home/luke/open-math-agents/.oma/formal-conjectures
+  lake env lean /home/luke/open-math-agents/research/erdos1052/Audit.lean
+
+All seven theorems compiled successfully. Each theorem's #print axioms
+output is in lean-audit.log. The union of dependencies is exactly
+propext, Classical.choice, Quot.sound; no sorryAx is used.
+The audit additionally proves the general statement:
+  1 <= p -> d | p-1 -> d | p^e+1 -> d | 2.
+The known example check depends only on the already proved example
+isUnitaryPerfect_90, not on the upstream finiteness hole.
+
+No global solution, disproof, or new reduction is submitted as a result
+of this audit. These observations do not establish that the preprint's
+Proposition 1 is false; they establish failures in its offered proof.

@@ -1,0 +1,11 @@
+'Erdos1052Audit.minus_shift_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Audit.common_predecessor_shift_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Audit.exponent_lower_bound_does_not_preserve_shift_factors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos1052Audit.budget_divisibility_can_decrease' depends on axioms: [propext]
+'Erdos1052Audit.known_example_invalidates_lower_exponent_budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos1052Audit.shift_dvd_shift_of_odd_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052Audit.inherited_shift_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]

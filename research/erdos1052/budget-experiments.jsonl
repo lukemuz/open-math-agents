@@ -1,0 +1,11 @@
+{"primes": [3], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1], "exterior": [3]}
+{"primes": [5], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1], "exterior": [5]}
+{"primes": [3, 5], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1], "exterior": [3, 5]}
+{"primes": [3, 7], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1], "exterior": [3, 7]}
+{"primes": [3, 5, 7], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1, 1], "exterior": [3, 5, 7]}
+{"primes": [3, 7, 11], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1, 1], "exterior": [3, 7, 11]}
+{"primes": [5, 7, 11], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1, 1], "exterior": [5, 7, 11]}
+{"primes": [3, 11, 101], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1, 1], "exterior": [3, 11, 101]}
+{"primes": [3, 5, 7, 11], "cap": 4, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1, 1, 1], "exterior": [3, 5, 7, 11]}
+{"primes": [3, 5, 7, 11, 13], "cap": 2, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1, 1, 1, 1], "exterior": [3, 5, 7, 11, 13]}
+{"primes": [3, 5, 7, 11, 13, 17], "cap": 2, "largest_ratio": "1", "ratio_decimal": 1.0, "exponents": [1, 1, 1, 1, 1, 1], "exterior": [3, 5, 7, 11, 13, 17]}

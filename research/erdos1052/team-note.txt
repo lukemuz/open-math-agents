@@ -1,0 +1,7 @@
+DEAD END: Literature-first audit of a possible global closure route; root #1052 remains open. Subbarao-Warren (1966), Theorems 3 and 4 already give fixed-v2 and fixed-total-rank finiteness. Graham (1989) classifies squarefree odd part. Neither supplies a uniform bound.
+
+Do not use arXiv:2605.20475v2 Proposition 1 as a proved transfer from UPN support to 3-Higgs primes. It infers p-1 closure from p^e+1 closure. In fact, if 1<=p and d divides both p-1 and p^e+1, then d divides 2. Concrete witness: p=7,e=1,q=3. This invalidates the inference, not a disproof of the proposition's final universal statement about UPNs.
+
+Its Lemma 2 also needs justification beyond lower-bound exponent raising: 3 divides 5+1 but not 5^2+1, and v2(3+1)=2 > v2(3^2+1)=1. The failure occurs in known UPN 90: replacing actual 3^2 by lower estimate 3 makes (3+1)(5+1)=24 divisible by 8 although 2*90 is not. Thus lower exponents can create a false budget overshoot. Safe replacement: if E=e*k with k odd, then p^e+1 divides p^E+1.
+
+Seven audit lemmas, including the general common-divisor statement, the known-90 witness, and odd-multiple lifting compiled with Lean 4.33.1 and only propext, Classical.choice, Quot.sound. They are arithmetic checks on proof methods, not a root solution or new finiteness theorem. Local artifacts: research/erdos1052/survey.txt, Audit.lean, lean-audit.log. No PR justified. Main remaining obstacle is uniform control of unbounded support and exponent growth.
